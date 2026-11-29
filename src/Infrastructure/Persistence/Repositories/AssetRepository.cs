@@ -9,11 +9,18 @@ namespace Infrastructure.Persistence.Repositories;
 public class AssetRepository(ApplicationDbContext context) : IAssetRepository, IAssetQueries
 {
     public async Task<IReadOnlyList<Asset>> GetAll(CancellationToken cancellationToken)
-        => await context.Assets.AsNoTracking().ToListAsync(cancellationToken); // Include PreviewImages & AssetCategories
+        => await context.Assets
+            .Include(a => a.PreviewImages)
+            .Include(a => a.AssetCategories)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
 
     public async Task<Option<Asset>> GetById(AssetId id, CancellationToken cancellationToken)
     {
-        var entity = await context.Assets.FirstOrDefaultAsync(a => a.Id == id, cancellationToken); // Include PreviewImages & AssetCategories
+        var entity = await context.Assets
+            .Include(a => a.PreviewImages)
+            .Include(a => a.AssetCategories)
+            .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
         
         return entity ?? Option<Asset>.None;
     }

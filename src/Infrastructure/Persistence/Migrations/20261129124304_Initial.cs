@@ -17,7 +17,7 @@ namespace Infrastructure.Persistence.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     title = table.Column<string>(type: "varchar(255)", nullable: false),
-                    description = table.Column<string>(type: "varchar(255)", nullable: false),
+                    description = table.Column<string>(type: "varchar(500)", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "timezone('utc', now())"),
                     attributes = table.Column<string>(type: "jsonb", nullable: false)
@@ -80,13 +80,25 @@ namespace Infrastructure.Persistence.Migrations
                         column: x => x.category_id,
                         principalTable: "categories",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
                 name: "ix_asset_categories_category_id",
                 table: "asset_categories",
                 column: "category_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_assets_title",
+                table: "assets",
+                column: "title",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_categories_name",
+                table: "categories",
+                column: "name",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "ix_preview_images_asset_id",
