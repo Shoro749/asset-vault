@@ -58,6 +58,7 @@ public class AssetController(ISender sender, IAssetQueries assetQueries) : Contr
             AssetId = id,
             Title = asset.Title,
             Description = asset.Description,
+            CategoryIds = asset.CategoryIds.ToList()
         };
         
         var result = await sender.Send(input, cancellationToken);
@@ -79,30 +80,30 @@ public class AssetController(ISender sender, IAssetQueries assetQueries) : Contr
             e => e.ToObjectResult());
     }
 
-    [HttpPost("{id:guid}/images")]
-    public async Task<ActionResult> UploadImage(
-        [FromRoute] Guid id,
-        [FromForm] IFormFile imageFile,
-        CancellationToken cancellationToken)
-    {
-        if (imageFile is null || imageFile.Length == 0)
-        {
-            return BadRequest("Image file is empty.");
-        }
-
-        await using var stream = imageFile.OpenReadStream();
-
-        var command = new UploadAssetImageCommand
-        {
-            AssetId = id,
-            OriginalName = imageFile.FileName,
-            FileStream = stream
-        };
-
-        var result = await sender.Send(command, cancellationToken);
-
-        return result.Match<ActionResult>(
-            _ => Ok(),
-            e => e.ToObjectResult());
-    }
+    // [HttpPost("{id:guid}/images")]
+    // public async Task<ActionResult> UploadImage(
+    //     [FromRoute] Guid id,
+    //     [FromForm] IFormFile imageFile,
+    //     CancellationToken cancellationToken)
+    // {
+    //     if (imageFile is null || imageFile.Length == 0)
+    //     {
+    //         return BadRequest("Image file is empty.");
+    //     }
+    //
+    //     await using var stream = imageFile.OpenReadStream();
+    //
+    //     var command = new UploadAssetImageCommand
+    //     {
+    //         AssetId = id,
+    //         OriginalName = imageFile.FileName,
+    //         FileStream = stream
+    //     };
+    //
+    //     var result = await sender.Send(command, cancellationToken);
+    //
+    //     return result.Match<ActionResult>(
+    //         _ => Ok(),
+    //         e => e.ToObjectResult());
+    // }
 }

@@ -17,7 +17,7 @@ public record AssetDto(
             Description: asset.Description,
             Attributes: AssetAttributesDto.FromDomainModel(asset.Attributes))
         {
-            CategoryIds = asset.AssetCategories.Select(assetCategory => assetCategory.CategoryId.Value).ToList()
+            CategoryIds = asset.AssetCategories.Select(assetCategory => assetCategory.CategoryId.Value).ToList(),
         };
 }
 

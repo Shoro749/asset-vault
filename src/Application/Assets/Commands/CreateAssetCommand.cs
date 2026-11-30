@@ -36,7 +36,10 @@ public class CreateAssetCommandHandler(IAssetRepository assetRepository, ICatego
     {
         try
         {
-            var asset = Asset.New(AssetId.New(), request.Title, request.Description, request.Attributes, categoryIds);
+            var asset = Asset.New(AssetId.New(), request.Title, request.Description, request.Attributes);
+
+            foreach (var categoryId in categoryIds) asset.AddCategory(categoryId);
+            
             return await assetRepository.Add(asset, cancellationToken);
         }
         catch (Exception ex)

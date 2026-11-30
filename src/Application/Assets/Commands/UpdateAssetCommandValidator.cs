@@ -9,5 +9,6 @@ public class UpdateAssetCommandValidator : AbstractValidator<UpdateAssetCommand>
         RuleFor(a => a.AssetId).NotEmpty();
         RuleFor(a => a.Title).NotEmpty().MinimumLength(3).MaximumLength(255);
         RuleFor(a => a.Description).NotEmpty().MinimumLength(3).MaximumLength(255);
+        RuleFor(a => a.CategoryIds).NotNull();
     }
 }

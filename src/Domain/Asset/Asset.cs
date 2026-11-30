@@ -19,31 +19,48 @@ public class Asset
     private Asset(AssetId id, string title, string description, DateTime createdAt)
         => (Id, Title, Description, CreatedAt) = (id, title, description, createdAt);
 
-    public static Asset New(
-        AssetId id,
-        string title,
-        string description,
-        AssetAttributes attributes,
-        IEnumerable<CategoryId> categoryIds)
-    {
-        var asset = new Asset(id, title, description, DateTime.UtcNow)
-        {
-            Attributes = attributes
-        };
-
-        foreach (var categoryId in categoryIds)
-        {
-            asset.AssetCategories.Add(
-                AssetCategory.New(id, categoryId));
-        }
-
-        return asset;
-    }
+    public static Asset New(AssetId id, string title, string description, AssetAttributes attributes)
+        => new(id, title, description, DateTime.UtcNow) { Attributes = attributes };
 
     public void Update(string title, string description)
     {
         Title = title;
         Description = description;
         UpdatedAt = DateTime.UtcNow;
+    }
+    
+    public void AddCategory(CategoryId categoryId)
+    {
+        if (AssetCategories.Any(ac => ac.CategoryId == categoryId)) return;
+
+        AssetCategories.Add(AssetCategory.New(Id, categoryId));
+    }
+
+    public void RemoveCategory(CategoryId categoryId)
+    {
+        var assetCategory = AssetCategories.FirstOrDefault(ac => ac.CategoryId == categoryId);
+
+        if (assetCategory is not null) AssetCategories.Remove(assetCategory);
+    }
+
+    public void SetCategories(IEnumerable<CategoryId> categoryIds)
+    {
+        var newCategoryIds = categoryIds.ToHashSet();
+
+        var categoriesToRemove = AssetCategories
+            .Where(ac => !newCategoryIds.Contains(ac.CategoryId))
+            .ToList();
+
+        foreach (var category in categoriesToRemove) AssetCategories.Remove(category);
+
+        var existingCategoryIds = AssetCategories
+            .Select(ac => ac.CategoryId)
+            .ToHashSet();
+
+        foreach (var categoryId in newCategoryIds)
+        {
+            if (!existingCategoryIds.Contains(categoryId))
+                AddCategory(categoryId);
+        }
     }
 }
