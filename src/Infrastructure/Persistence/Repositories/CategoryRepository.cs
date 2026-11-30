@@ -14,6 +14,11 @@ public class CategoryRepository(ApplicationDbContext context) : ICategoryReposit
 
         return category ?? Option<Category>.None;
     }
+    
+    public async Task<IReadOnlyList<Category>> GetByIds(IReadOnlyList<CategoryId> ids, CancellationToken cancellationToken)
+    {
+        return await context.Categories.Where(c => ids.Contains(c.Id)).ToListAsync(cancellationToken);
+    }
 
     public async Task<Option<Category>> GetByName(string name, CancellationToken cancellationToken)
     {

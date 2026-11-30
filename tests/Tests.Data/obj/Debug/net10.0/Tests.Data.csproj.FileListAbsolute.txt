@@ -1,0 +1,16 @@
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\bin\Debug\net10.0\Tests.Data.deps.json
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\bin\Debug\net10.0\Tests.Data.dll
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\bin\Debug\net10.0\Tests.Data.pdb
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\bin\Debug\net10.0\Domain.dll
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\bin\Debug\net10.0\Domain.pdb
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\obj\Debug\net10.0\Tests.Data.csproj.AssemblyReference.cache
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\obj\Debug\net10.0\Tests.Data.GeneratedMSBuildEditorConfig.editorconfig
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\obj\Debug\net10.0\Tests.Data.AssemblyInfoInputs.cache
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\obj\Debug\net10.0\Tests.Data.AssemblyInfo.cs
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\obj\Debug\net10.0\Tests.Data.csproj.CoreCompileInputs.cache
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\obj\Debug\net10.0\Tests.Data.sourcelink.json
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\obj\Debug\net10.0\Tests.Data.csproj.Up2Date
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\obj\Debug\net10.0\Tests.Data.dll
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\obj\Debug\net10.0\refint\Tests.Data.dll
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\obj\Debug\net10.0\Tests.Data.pdb
+E:\programs\ProgramProjects\RiderProjects\asset-vault\tests\Tests.Data\obj\Debug\net10.0\ref\Tests.Data.dll

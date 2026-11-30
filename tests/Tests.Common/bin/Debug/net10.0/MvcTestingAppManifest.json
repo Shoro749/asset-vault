@@ -1,0 +1,6 @@
+{
+  "Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\programs\\ProgramProjects\\RiderProjects\\asset-vault\\src\\Api",
+  "Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\programs\\ProgramProjects\\RiderProjects\\asset-vault\\src\\Application",
+  "Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\programs\\ProgramProjects\\RiderProjects\\asset-vault\\src\\Domain",
+  "Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\programs\\ProgramProjects\\RiderProjects\\asset-vault\\src\\Infrastructure"
+}

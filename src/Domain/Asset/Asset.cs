@@ -1,4 +1,6 @@
-﻿namespace Domain.Asset;
+﻿using Domain.Category;
+
+namespace Domain.Asset;
 
 public class Asset
 {
@@ -17,8 +19,26 @@ public class Asset
     private Asset(AssetId id, string title, string description, DateTime createdAt)
         => (Id, Title, Description, CreatedAt) = (id, title, description, createdAt);
 
-    public static Asset New(AssetId id, string title, string description, AssetAttributes attributes)
-        => new(id, title, description, DateTime.UtcNow) { Attributes = attributes };
+    public static Asset New(
+        AssetId id,
+        string title,
+        string description,
+        AssetAttributes attributes,
+        IEnumerable<CategoryId> categoryIds)
+    {
+        var asset = new Asset(id, title, description, DateTime.UtcNow)
+        {
+            Attributes = attributes
+        };
+
+        foreach (var categoryId in categoryIds)
+        {
+            asset.AssetCategories.Add(
+                AssetCategory.New(id, categoryId));
+        }
+
+        return asset;
+    }
 
     public void Update(string title, string description)
     {

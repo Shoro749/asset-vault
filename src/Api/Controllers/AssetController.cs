@@ -36,7 +36,8 @@ public class AssetController(ISender sender, IAssetQueries assetQueries) : Contr
         {
             Title = asset.Title,
             Description = asset.Description,
-            Attributes = AssetAttributesDto.ToDomainModel(asset.Attributes)
+            Attributes = AssetAttributesDto.ToDomainModel(asset.Attributes),
+            CategoryIds = asset.CategoryIds.ToList()
         };
         
         var result = await sender.Send(input, cancellationToken);

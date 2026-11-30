@@ -12,6 +12,7 @@ public static class AssetErrorFactory
             StatusCode = error switch
             {
                 AssetAlreadyExistsException => StatusCodes.Status409Conflict,
+                AssetCategoryNotFoundException => StatusCodes.Status404NotFound,
                 AssetNotFoundException => StatusCodes.Status404NotFound,
                 AssetUnhandledException => StatusCodes.Status500InternalServerError,
                 _ => throw new NotImplementedException("Asset error handler is not implemented.")

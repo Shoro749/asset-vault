@@ -12,6 +12,7 @@ public class AssetRepository(ApplicationDbContext context) : IAssetRepository, I
         => await context.Assets
             .Include(a => a.PreviewImages)
             .Include(a => a.AssetCategories)
+            .ThenInclude(a => a.Category)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 

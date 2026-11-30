@@ -8,12 +8,17 @@ public record AssetDto(
     string Description, 
     AssetAttributesDto Attributes)
 {
+    public IReadOnlyList<Guid> CategoryIds { get; init; } = [];
+
     public static AssetDto FromDomainModel(Asset asset)
         => new(
             Id: asset.Id.Value,
             Title: asset.Title,
             Description: asset.Description,
-            Attributes: AssetAttributesDto.FromDomainModel(asset.Attributes));
+            Attributes: AssetAttributesDto.FromDomainModel(asset.Attributes))
+        {
+            CategoryIds = asset.AssetCategories.Select(assetCategory => assetCategory.CategoryId.Value).ToList()
+        };
 }
 
 public record AssetAttributesDto(
