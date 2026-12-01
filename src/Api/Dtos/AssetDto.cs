@@ -1,14 +1,14 @@
-﻿using Domain.Asset;
+using Domain.Asset;
 
-namespace Api;
+namespace Api.Dtos;
 
 public record AssetDto(
-    Guid? Id, 
-    string Title, 
-    string Description, 
+    Guid Id,
+    string Title,
+    string Description,
     AssetAttributesDto Attributes)
 {
-    public IReadOnlyList<Guid> CategoryIds { get; init; } = [];
+    public IReadOnlyList<CategoryDto> Categories { get; init; } = [];
 
     public static AssetDto FromDomainModel(Asset asset)
         => new(
@@ -17,9 +17,24 @@ public record AssetDto(
             Description: asset.Description,
             Attributes: AssetAttributesDto.FromDomainModel(asset.Attributes))
         {
-            CategoryIds = asset.AssetCategories.Select(assetCategory => assetCategory.CategoryId.Value).ToList(),
+            Categories = asset.AssetCategories
+                .Where(assetCategory => assetCategory.Category is not null)
+                .Select(assetCategory => CategoryDto.FromDomainModel(assetCategory.Category!))
+                .ToList()
         };
 }
+
+public record CreateAssetDto(
+    string Title,
+    string Description,
+    AssetAttributesDto Attributes,
+    IReadOnlyList<Guid> CategoryIds);
+
+public record UpdateAssetDto(
+    string Title,
+    string Description,
+    AssetAttributesDto Attributes,
+    IReadOnlyList<Guid> CategoryIds);
 
 public record AssetAttributesDto(
     int? PolygonCount,
@@ -27,7 +42,7 @@ public record AssetAttributesDto(
     string? RenderEngine,
     bool? HasTextures)
 {
-    public static AssetAttributesDto FromDomainModel(AssetAttributes attributes) 
+    public static AssetAttributesDto FromDomainModel(AssetAttributes attributes)
         => new(
             attributes.PolygonCount,
             attributes.FileFormat,

@@ -3,7 +3,7 @@
 namespace Api.Dtos;
 
 public record CategoryDto(
-    Guid? Id,
+    Guid Id,
     string Name,
     DateTime CreatedAt)
 {
@@ -13,3 +13,7 @@ public record CategoryDto(
             Name: category.Name,
             CreatedAt: category.CreatedAt);
 }
+
+public record CreateCategoryDto(string Name);
+
+public record UpdateCategoryDto(string Name);

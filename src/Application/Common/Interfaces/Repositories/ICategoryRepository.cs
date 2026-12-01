@@ -9,6 +9,9 @@ public interface ICategoryRepository
     Task<IReadOnlyList<Category>> GetByIds(IReadOnlyList<CategoryId> ids, CancellationToken cancellationToken);
 
     Task<Option<Category>> GetByName(string name, CancellationToken cancellationToken);
+    Task<bool> HasAssets(CategoryId id, CancellationToken cancellationToken);
 
     Task<Category> Add(Category category, CancellationToken cancellationToken);
+    Task<Category> Update(Category category, CancellationToken cancellationToken);
+    Task Delete(Category category, CancellationToken cancellationToken);
 }

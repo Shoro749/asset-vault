@@ -1,4 +1,5 @@
-﻿using Api.Modules.Errors;
+using Api.Dtos;
+using Api.Modules.Errors;
 using Application.Assets.Commands;
 using Application.Common.Interfaces.Queries;
 using Domain.Asset;
@@ -15,7 +16,7 @@ public class AssetController(ISender sender, IAssetQueries assetQueries) : Contr
     public async Task<ActionResult<IReadOnlyList<AssetDto>>> GetAssets(CancellationToken cancellationToken)
     {
         var assets = await assetQueries.GetAll(cancellationToken);
-        
+
         return assets.Select(AssetDto.FromDomainModel).ToList();
     }
 
@@ -30,7 +31,9 @@ public class AssetController(ISender sender, IAssetQueries assetQueries) : Contr
     }
 
     [HttpPost]
-    public async Task<ActionResult<AssetDto>> Create([FromBody] AssetDto asset, CancellationToken cancellationToken)
+    public async Task<ActionResult<AssetDto>> Create(
+        [FromBody] CreateAssetDto asset,
+        CancellationToken cancellationToken)
     {
         var input = new CreateAssetCommand
         {
@@ -39,7 +42,7 @@ public class AssetController(ISender sender, IAssetQueries assetQueries) : Contr
             Attributes = AssetAttributesDto.ToDomainModel(asset.Attributes),
             CategoryIds = asset.CategoryIds.ToList()
         };
-        
+
         var result = await sender.Send(input, cancellationToken);
 
         return result.Match<ActionResult<AssetDto>>(
@@ -50,7 +53,7 @@ public class AssetController(ISender sender, IAssetQueries assetQueries) : Contr
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<AssetDto>> Update(
         [FromRoute] Guid id,
-        [FromBody] AssetDto asset,
+        [FromBody] UpdateAssetDto asset,
         CancellationToken cancellationToken)
     {
         var input = new UpdateAssetCommand
@@ -58,16 +61,17 @@ public class AssetController(ISender sender, IAssetQueries assetQueries) : Contr
             AssetId = id,
             Title = asset.Title,
             Description = asset.Description,
+            Attributes = AssetAttributesDto.ToDomainModel(asset.Attributes),
             CategoryIds = asset.CategoryIds.ToList()
         };
-        
+
         var result = await sender.Send(input, cancellationToken);
 
         return result.Match<ActionResult<AssetDto>>(
             a => AssetDto.FromDomainModel(a),
             e => e.ToObjectResult());
     }
-    
+
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> DeleteAsset(Guid id, CancellationToken cancellationToken)
     {
@@ -80,30 +84,31 @@ public class AssetController(ISender sender, IAssetQueries assetQueries) : Contr
             e => e.ToObjectResult());
     }
 
-    // [HttpPost("{id:guid}/images")]
-    // public async Task<ActionResult> UploadImage(
-    //     [FromRoute] Guid id,
-    //     [FromForm] IFormFile imageFile,
-    //     CancellationToken cancellationToken)
-    // {
-    //     if (imageFile is null || imageFile.Length == 0)
-    //     {
-    //         return BadRequest("Image file is empty.");
-    //     }
-    //
-    //     await using var stream = imageFile.OpenReadStream();
-    //
-    //     var command = new UploadAssetImageCommand
-    //     {
-    //         AssetId = id,
-    //         OriginalName = imageFile.FileName,
-    //         FileStream = stream
-    //     };
-    //
-    //     var result = await sender.Send(command, cancellationToken);
-    //
-    //     return result.Match<ActionResult>(
-    //         _ => Ok(),
-    //         e => e.ToObjectResult());
-    // }
+    [HttpPost("{id:guid}/images")]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult> UploadImage(
+        [FromRoute] Guid id,
+        IFormFile imageFile,
+        CancellationToken cancellationToken)
+    {
+        if (imageFile is null || imageFile.Length == 0)
+        {
+            return BadRequest("Image file is empty.");
+        }
+
+        await using var stream = imageFile.OpenReadStream();
+
+        var command = new UploadAssetImageCommand
+        {
+            AssetId = id,
+            OriginalName = imageFile.FileName,
+            FileStream = stream
+        };
+
+        var result = await sender.Send(command, cancellationToken);
+
+        return result.Match<ActionResult>(
+            _ => Ok(),
+            e => e.ToObjectResult());
+    }
 }

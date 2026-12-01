@@ -21,6 +21,7 @@ public class AssetRepository(ApplicationDbContext context) : IAssetRepository, I
         var entity = await context.Assets
             .Include(a => a.PreviewImages)
             .Include(a => a.AssetCategories)
+            .ThenInclude(a => a.Category)
             .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
         
         return entity ?? Option<Asset>.None;

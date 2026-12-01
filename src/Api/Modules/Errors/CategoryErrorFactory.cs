@@ -12,6 +12,7 @@ public static class CategoryErrorFactory
             StatusCode = error switch
             {
                 CategoryAlreadyExistsException => StatusCodes.Status409Conflict,
+                CategoryInUseException => StatusCodes.Status409Conflict,
                 CategoryNotFoundException => StatusCodes.Status404NotFound,
                 CategoryUnhandledException => StatusCodes.Status500InternalServerError,
                 _ => throw new NotImplementedException("Category error handler is not implemented.")

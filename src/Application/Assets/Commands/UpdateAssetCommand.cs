@@ -3,8 +3,8 @@ using Application.Common.Interfaces;
 using Domain.Asset;
 using Domain.Category;
 using LanguageExt;
-using MediatR;
 using Unit = LanguageExt.Unit;
+using MediatR;
 
 namespace Application.Assets.Commands;
 
@@ -13,6 +13,7 @@ public record UpdateAssetCommand : IRequest<Either<AssetException, Asset>>
     public required Guid AssetId { get; init; }
     public required string Title { get; init; }
     public required string Description { get; init; }
+    public required AssetAttributes Attributes { get; init; }
     public required List<Guid> CategoryIds { get; init; }
 }
 
@@ -20,11 +21,11 @@ public class UpdateAssetCommandHandler(IAssetRepository assetRepository, ICatego
     : IRequestHandler<UpdateAssetCommand, Either<AssetException, Asset>>
 {
     public async Task<Either<AssetException, Asset>> Handle(
-        UpdateAssetCommand request, 
+        UpdateAssetCommand request,
         CancellationToken cancellationToken)
     {
         var assetId = new AssetId(request.AssetId);
-        
+
         var asset = await assetRepository.GetById(assetId, cancellationToken);
         return await asset.MatchAsync(
             a => CheckDuplicates(a.Id, request.Title.Trim(), cancellationToken)
@@ -34,14 +35,14 @@ public class UpdateAssetCommandHandler(IAssetRepository assetRepository, ICatego
     }
 
     private async Task<Either<AssetException, Asset>> UpdateEntity(
-        Asset asset, 
-        UpdateAssetCommand request, 
+        Asset asset,
+        UpdateAssetCommand request,
         IReadOnlyList<CategoryId> categoryIds,
         CancellationToken cancellationToken)
     {
         try
         {
-            asset.Update(request.Title, request.Description);
+            asset.Update(request.Title, request.Description, request.Attributes);
             asset.SetCategories(categoryIds);
 
             return await assetRepository.Update(asset, cancellationToken);
@@ -83,8 +84,8 @@ public class UpdateAssetCommandHandler(IAssetRepository assetRepository, ICatego
     }
 
     private async Task<Either<AssetException, Unit>> CheckDuplicates(
-        AssetId aId, 
-        string title, 
+        AssetId aId,
+        string title,
         CancellationToken cancellationToken)
     {
         var asset = await assetRepository.GetByTitle(title, cancellationToken);
