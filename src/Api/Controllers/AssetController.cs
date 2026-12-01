@@ -1,17 +1,25 @@
 using Api.Dtos;
 using Api.Modules.Errors;
 using Application.Assets.Commands;
+using Application.Common.Interfaces;
 using Application.Common.Interfaces.Queries;
 using Domain.Asset;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
 
 namespace Api.Controllers;
 
 [Route("assets")]
 [ApiController]
-public class AssetController(ISender sender, IAssetQueries assetQueries) : ControllerBase
+public class AssetController(
+    ISender sender,
+    IAssetQueries assetQueries,
+    IPreviewImageRepository previewImageRepository,
+    IFileStorage fileStorage) : ControllerBase
 {
+    private static readonly FileExtensionContentTypeProvider ContentTypeProvider = new();
+
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<AssetDto>>> GetAssets(CancellationToken cancellationToken)
     {
@@ -28,6 +36,37 @@ public class AssetController(ISender sender, IAssetQueries assetQueries) : Contr
         return asset.Match<ActionResult<AssetDto>>(
             a => AssetDto.FromDomainModel(a),
             () => NotFound());
+    }
+
+    [HttpGet("{assetId:guid}/images/{imageId:guid}")]
+    public async Task<ActionResult> GetImage(
+        Guid assetId,
+        Guid imageId,
+        CancellationToken cancellationToken)
+    {
+        var image = await previewImageRepository.GetById(
+            new AssetId(assetId),
+            new PreviewImageId(imageId),
+            cancellationToken);
+
+        return await image.MatchAsync(
+            previewImage => GetImageFile(previewImage, cancellationToken),
+            () => Task.FromResult<ActionResult>(NotFound()));
+    }
+
+    private async Task<ActionResult> GetImageFile(
+        PreviewImage image,
+        CancellationToken cancellationToken)
+    {
+        var stream = await fileStorage.OpenRead(image.FilePath, cancellationToken);
+        if (stream is null) return NotFound();
+
+        if (!ContentTypeProvider.TryGetContentType(image.OriginalName, out var contentType))
+        {
+            contentType = "application/octet-stream";
+        }
+
+        return File(stream, contentType);
     }
 
     [HttpPost]

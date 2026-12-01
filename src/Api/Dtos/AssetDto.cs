@@ -9,6 +9,7 @@ public record AssetDto(
     AssetAttributesDto Attributes)
 {
     public IReadOnlyList<CategoryDto> Categories { get; init; } = [];
+    public IReadOnlyList<PreviewImageDto> PreviewImages { get; init; } = [];
 
     public static AssetDto FromDomainModel(Asset asset)
         => new(
@@ -18,10 +19,26 @@ public record AssetDto(
             Attributes: AssetAttributesDto.FromDomainModel(asset.Attributes))
         {
             Categories = asset.AssetCategories
-                .Where(assetCategory => assetCategory.Category is not null)
-                .Select(assetCategory => CategoryDto.FromDomainModel(assetCategory.Category!))
+                .Where(ac => ac.Category is not null)
+                .Select(ac => CategoryDto.FromDomainModel(ac.Category!))
+                .ToList(),
+
+            PreviewImages = asset.PreviewImages
+                .Select(PreviewImageDto.FromDomainModel)
                 .ToList()
         };
+}
+
+public record PreviewImageDto(
+    Guid Id,
+    string OriginalName,
+    string Url)
+{
+    public static PreviewImageDto FromDomainModel(PreviewImage image)
+        => new(
+            image.Id.Value,
+            image.OriginalName,
+            $"/assets/{image.AssetId.Value}/images/{image.Id.Value}");
 }
 
 public record CreateAssetDto(
