@@ -1,4 +1,5 @@
 using Api.Modules;
+using Api.Modules.Errors;
 using Application;
 using Infrastructure;
 
@@ -7,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.SetupServices();
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -20,6 +23,8 @@ if (app.Environment.IsDevelopment())
 }
 
 await app.InitialiseDatabaseAsync();
+
+app.UseExceptionHandler();
 
 app.UseCors();
 app.MapControllers();
