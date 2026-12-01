@@ -14,6 +14,11 @@ namespace Tests.Common;
 
 public class IntegrationTestWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public string FileStorageRootPath { get; } = Path.Combine(
+        Path.GetTempPath(),
+        "asset-vault-tests",
+        Guid.NewGuid().ToString("N"));
+
     private readonly PostgreSqlContainer _dbContainer = new PostgreSqlBuilder("postgres:latest")
         .WithDatabase("test-asset-db")
         .WithUsername("postgres")
@@ -29,10 +34,14 @@ public class IntegrationTestWebFactory : WebApplicationFactory<Program>, IAsyncL
         {
             config
                 .AddJsonFile("appsettings.Test.json")
-                .AddEnvironmentVariables();
+                .AddEnvironmentVariables()
+                .AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["FileStorage:RootPath"] = FileStorageRootPath
+                });
         });
     }
-    
+
     private void RegisterDatabase(IServiceCollection services)
     {
         services.RemoveServiceByType(typeof(DbContextOptions<ApplicationDbContext>));
@@ -53,9 +62,19 @@ public class IntegrationTestWebFactory : WebApplicationFactory<Program>, IAsyncL
         return _dbContainer.StartAsync();
     }
 
-    public Task DisposeAsync()
+    public new async Task DisposeAsync()
     {
-        return _dbContainer.DisposeAsync().AsTask();
+        try
+        {
+            await _dbContainer.DisposeAsync();
+        }
+        finally
+        {
+            if (Directory.Exists(FileStorageRootPath))
+            {
+                Directory.Delete(FileStorageRootPath, recursive: true);
+            }
+        }
     }
 }
 

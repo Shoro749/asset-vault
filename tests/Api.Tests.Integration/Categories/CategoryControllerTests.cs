@@ -50,8 +50,12 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
         responseDto.Should().BeEquivalentTo(new[]
         {
             CategoryDto.FromDomainModel(_secondTestCategory),
-            CategoryDto.FromDomainModel(_fifthTestCategory)
-        });
+            CategoryDto.FromDomainModel(_fifthTestCategory),
+        },
+        options => options.Excluding(category => category.CreatedAt));
+        
+        responseDto![0].CreatedAt.Should().BeCloseTo(_secondTestCategory.CreatedAt, TimeSpan.FromMicroseconds(10));
+        responseDto[1].CreatedAt.Should().BeCloseTo(_fifthTestCategory.CreatedAt, TimeSpan.FromMicroseconds(10));
     }
 
     [Fact]
@@ -65,7 +69,11 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
 
         responseDto.Should().NotBeNull();
 
-        responseDto.Should().BeEquivalentTo(CategoryDto.FromDomainModel(_secondTestCategory));
+        responseDto.Should().BeEquivalentTo(
+            CategoryDto.FromDomainModel(_secondTestCategory),
+            options => options.Excluding(category => category.CreatedAt));
+
+        responseDto!.CreatedAt.Should().BeCloseTo(_secondTestCategory.CreatedAt, TimeSpan.FromMicroseconds(10));
     }
 
     [Fact]

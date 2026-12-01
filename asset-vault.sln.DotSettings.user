@@ -2,5 +2,7 @@
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=34161c78_002Dbd6a_002D498d_002Dad13_002D85df37bca461/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="CategoryControllerTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
     &lt;TestId&gt;xUnit::313E76CF-D4F3-4787-858F-56467B28DC59::net10.0::Api.Tests.Integration.Categories.CategoryControllerTests&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::313E76CF-D4F3-4787-858F-56467B28DC59::net10.0::Api.Tests.Integration.Assets.AssetControllerTests&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::313E76CF-D4F3-4787-858F-56467B28DC59::net10.0::Api.Tests.Integration.Assets.AssetImageControllerTests&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>
