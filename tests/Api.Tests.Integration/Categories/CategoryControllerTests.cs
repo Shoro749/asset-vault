@@ -38,8 +38,12 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldGetCategories()
     {
+        // Arrange
+
+        // Act
         var response = await Client.GetAsync(_categoryRoute);
 
+        // Assert
         response.IsSuccessStatusCode.Should().BeTrue();
 
         var responseDto = await response.Content.ReadFromJsonAsync<List<CategoryDto>>();
@@ -61,8 +65,12 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldGetCategory()
     {
+        // Arrange
+
+        // Act
         var response = await Client.GetAsync(_existCategoryRoute);
 
+        // Assert
         response.IsSuccessStatusCode.Should().BeTrue();
 
         var responseDto = await response.Content.ReadFromJsonAsync<CategoryDto>();
@@ -79,18 +87,25 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotGetCategoryBecauseNotExists()
     {
+        // Arrange
+
+        // Act
         var response = await Client.GetAsync(_notExistCategoryRoute);
         
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
     public async Task ShouldCreateCategory()
     {
+        // Arrange
         var request = new CreateCategoryDto(Name: _firstTestCategory.Name);
 
+        // Act
         var response = await Client.PostAsJsonAsync(_categoryRoute, request);
 
+        // Assert
         response.IsSuccessStatusCode.Should().BeTrue();
 
         var responseDto = await response.Content.ReadFromJsonAsync<CategoryDto>();
@@ -108,10 +123,13 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotCreateCategoryBecauseNameAlreadyExists()
     {
+        // Arrange
         var request = new CreateCategoryDto(Name: _secondTestCategory.Name);
 
+        // Act
         var response = await Client.PostAsJsonAsync(_categoryRoute, request);
 
+        // Assert
         response.IsSuccessStatusCode.Should().BeFalse();
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
 
@@ -123,10 +141,13 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotCreateCategoryBecauseNotValid()
     {
+        // Arrange
         var request = new CreateCategoryDto(Name: "");
 
+        // Act
         var response = await Client.PostAsJsonAsync(_categoryRoute, request);
 
+        // Assert
         response.IsSuccessStatusCode.Should().BeFalse();
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
@@ -136,10 +157,13 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldUpdateCategory()
     {
+        // Arrange
         var request = new UpdateCategoryDto(Name: _thirdTestCategory.Name);
 
+        // Act
         var response = await Client.PutAsJsonAsync(_existCategoryRoute, request);
 
+        // Assert
         response.IsSuccessStatusCode.Should().BeTrue();
 
         var responseDto = await response.Content.ReadFromJsonAsync<CategoryDto>();
@@ -159,10 +183,13 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotUpdateCategoryBecauseNameAlreadyExists()
     {
+        // Arrange
         var request = new UpdateCategoryDto(Name: _fifthTestCategory.Name);
 
+        // Act
         var response = await Client.PutAsJsonAsync(_existCategoryRoute, request);
 
+        // Assert
         response.IsSuccessStatusCode.Should().BeFalse();
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
 
@@ -176,10 +203,13 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotUpdateCategoryBecauseNotValid()
     {
+        // Arrange
         var request = new UpdateCategoryDto(Name: "");
 
+        // Act
         var response = await Client.PutAsJsonAsync(_existCategoryRoute, request);
 
+        // Assert
         response.IsSuccessStatusCode.Should().BeFalse();
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
@@ -193,18 +223,25 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotUpdateCategoryBecauseNotExists()
     {
+        // Arrange
         var request = new UpdateCategoryDto(Name: _thirdTestCategory.Name);
 
+        // Act
         var response = await Client.PutAsJsonAsync(_notExistCategoryRoute, request);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
     public async Task ShouldDeleteCategory()
     {
+        // Arrange
+
+        // Act
         var response = await Client.DeleteAsync(_existCategoryRoute);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         var categoryExists = await Context.Categories.AnyAsync(x => x.Id == _secondTestCategory.Id);
@@ -215,8 +252,12 @@ public class CategoryControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotDeleteCategoryBecauseNotExists()
     {
+        // Arrange
+
+        // Act
         var response = await Client.DeleteAsync(_notExistCategoryRoute);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 

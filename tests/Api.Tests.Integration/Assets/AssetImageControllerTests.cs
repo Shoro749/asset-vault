@@ -23,6 +23,7 @@ public class AssetImageControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldUploadImage()
     {
+        // Arrange
         const string fileName = "uploaded-preview.png";
         var imageBytes = TestImageBytes();
         using var multipartContent = new MultipartFormDataContent();
@@ -30,13 +31,13 @@ public class AssetImageControllerTests : BaseIntegrationTest, IAsyncLifetime
         fileContent.Headers.ContentType = new MediaTypeHeaderValue("image/png");
         multipartContent.Add(fileContent, "imageFile", fileName);
 
+        // Act
         var response = await Client.PostAsync($"assets/{_asset.Id.Value}/images", multipartContent);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        var image = await Context.PreviewImages
-            .AsNoTracking()
-            .SingleAsync(previewImage => previewImage.AssetId == _asset.Id);
+        var image = await Context.PreviewImages.AsNoTracking().SingleAsync(previewImage => previewImage.AssetId == _asset.Id);
         image.OriginalName.Should().Be(fileName);
         image.AssetId.Should().Be(_asset.Id);
 
@@ -48,13 +49,14 @@ public class AssetImageControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotUploadImageBecauseAssetNotExists()
     {
+        // Arrange
         var missingAssetId = AssetId.New();
         using var multipartContent = CreateMultipartContent("missing-asset.png", TestImageBytes());
 
-        var response = await Client.PostAsync(
-            $"assets/{missingAssetId.Value}/images",
-            multipartContent);
+        // Act
+        var response = await Client.PostAsync($"assets/{missingAssetId.Value}/images", multipartContent);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await Context.PreviewImages.AnyAsync(image => image.AssetId == missingAssetId)).Should().BeFalse();
     }
@@ -62,6 +64,7 @@ public class AssetImageControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldGetImage()
     {
+        // Arrange
         var image = AssetTestData.PreviewImageFor(_asset, "test-image.png");
         var imageBytes = TestImageBytes();
         Context.PreviewImages.Add(image);
@@ -70,9 +73,10 @@ public class AssetImageControllerTests : BaseIntegrationTest, IAsyncLifetime
         Directory.CreateDirectory(Path.GetDirectoryName(savedFilePath)!);
         await File.WriteAllBytesAsync(savedFilePath, imageBytes);
 
-        var response = await Client.GetAsync(
-            $"assets/{_asset.Id.Value}/images/{image.Id.Value}");
+        // Act
+        var response = await Client.GetAsync($"assets/{_asset.Id.Value}/images/{image.Id.Value}");
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         response.Content.Headers.ContentType!.MediaType.Should().Be("image/png");
         (await response.Content.ReadAsByteArrayAsync()).Should().Equal(imageBytes);
@@ -81,35 +85,43 @@ public class AssetImageControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotGetImageBecauseNotExists()
     {
-        var response = await Client.GetAsync(
-            $"assets/{_asset.Id.Value}/images/{PreviewImageId.New().Value}");
+        // Arrange
+        var imageId = PreviewImageId.New();
 
+        // Act
+        var response = await Client.GetAsync($"assets/{_asset.Id.Value}/images/{imageId.Value}");
+
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
     public async Task ShouldNotGetImageBecauseFileNotExists()
     {
+        // Arrange
         var image = AssetTestData.PreviewImageFor(_asset);
         Context.PreviewImages.Add(image);
         await Context.SaveChangesAsync();
 
-        var response = await Client.GetAsync(
-            $"assets/{_asset.Id.Value}/images/{image.Id.Value}");
+        // Act
+        var response = await Client.GetAsync($"assets/{_asset.Id.Value}/images/{image.Id.Value}");
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
     public async Task ShouldNotGetImageBecauseBelongsToAnotherAsset()
     {
+        // Arrange
         var image = AssetTestData.PreviewImageFor(_asset);
         Context.PreviewImages.Add(image);
         await Context.SaveChangesAsync();
 
-        var response = await Client.GetAsync(
-            $"assets/{_otherAsset.Id.Value}/images/{image.Id.Value}");
+        // Act
+        var response = await Client.GetAsync($"assets/{_otherAsset.Id.Value}/images/{image.Id.Value}");
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 

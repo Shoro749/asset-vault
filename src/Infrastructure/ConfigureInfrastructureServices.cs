@@ -11,6 +11,5 @@ public static class ConfigureInfrastructureServices
     {
         services.AddPersistenceServices(configuration);
         services.AddScoped<IFileStorage, LocalFileStorage>();
-        services.AddPersistenceServices(configuration);
     }
 }

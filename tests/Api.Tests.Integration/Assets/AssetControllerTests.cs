@@ -32,8 +32,12 @@ public class AssetControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldGetAssets()
     {
+        // Arrange
+
+        // Act
         var response = await Client.GetAsync(AssetsRoute);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var responseDto = await response.Content.ReadFromJsonAsync<List<AssetDto>>();
 
@@ -60,6 +64,7 @@ public class AssetControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldCreateAsset()
     {
+        // Arrange
         var attributes = AssetAttributes.New(2400, "obj", "Eevee", false);
         var request = new CreateAssetDto(
             "Created test asset",
@@ -67,8 +72,10 @@ public class AssetControllerTests : BaseIntegrationTest, IAsyncLifetime
             AssetAttributesDto.FromDomainModel(attributes),
             [_firstCategory.Id.Value, _thirdCategory.Id.Value]);
 
+        // Act
         var response = await Client.PostAsJsonAsync(AssetsRoute, request);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var responseDto = await response.Content.ReadFromJsonAsync<AssetDto>();
         responseDto.Should().NotBeNull();
@@ -91,36 +98,46 @@ public class AssetControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotCreateAssetBecauseCategoryNotExists()
     {
+        // Arrange
         var request = CreateRequest("Unknown category asset", [Guid.NewGuid()]);
 
+        // Act
         var response = await Client.PostAsJsonAsync(AssetsRoute, request);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
     public async Task ShouldNotCreateAssetBecauseTitleAlreadyExists()
     {
+        // Arrange
         var request = CreateRequest(_firstAsset.Title);
 
+        // Act
         var response = await Client.PostAsJsonAsync(AssetsRoute, request);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
     }
 
     [Fact]
     public async Task ShouldNotCreateAssetBecauseNotValid()
     {
+        // Arrange
         var request = CreateRequest("", []);
 
+        // Act
         var response = await Client.PostAsJsonAsync(AssetsRoute, request);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
     [Fact]
     public async Task ShouldUpdateAsset()
     {
+        // Arrange
         var attributes = AssetAttributes.New(3600, "gltf", "Cycles", true);
         var request = new UpdateAssetDto(
             "Updated test asset",
@@ -128,8 +145,10 @@ public class AssetControllerTests : BaseIntegrationTest, IAsyncLifetime
             AssetAttributesDto.FromDomainModel(attributes),
             [_secondCategory.Id.Value, _thirdCategory.Id.Value]);
 
+        // Act
         var response = await Client.PutAsJsonAsync($"{AssetsRoute}/{_firstAsset.Id.Value}", request);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 
         Context.ChangeTracker.Clear();
@@ -150,32 +169,41 @@ public class AssetControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotUpdateAssetBecauseCategoryNotExists()
     {
+        // Arrange
         var request = UpdateRequest("Updated test asset", [Guid.NewGuid()]);
 
+        // Act
         var response = await Client.PutAsJsonAsync($"{AssetsRoute}/{_firstAsset.Id.Value}", request);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
     public async Task ShouldNotUpdateAssetBecauseNotExists()
     {
+        // Arrange
         var request = UpdateRequest("Missing test asset", [_firstCategory.Id.Value]);
 
+        // Act
         var response = await Client.PutAsJsonAsync($"{AssetsRoute}/{Guid.NewGuid()}", request);
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
     public async Task ShouldDeleteAsset()
     {
+        // Arrange
         var previewImage = AssetTestData.PreviewImageFor(_firstAsset);
         Context.PreviewImages.Add(previewImage);
         await Context.SaveChangesAsync();
 
+        // Act
         var response = await Client.DeleteAsync($"{AssetsRoute}/{_firstAsset.Id.Value}");
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         Context.ChangeTracker.Clear();
@@ -188,8 +216,12 @@ public class AssetControllerTests : BaseIntegrationTest, IAsyncLifetime
     [Fact]
     public async Task ShouldNotDeleteAssetBecauseNotExists()
     {
+        // Arrange
+
+        // Act
         var response = await Client.DeleteAsync($"{AssetsRoute}/{Guid.NewGuid()}");
 
+        // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
